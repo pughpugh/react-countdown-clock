@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0 - Dec 5, 2026
+  * Add fontColor and backgroundColor props #25
+  * Document restarting the timer with the key prop #42
+  * Move demo page to JSX and add colour pickers
+
 ## 3.0.1 - Dec 5, 2026
   * Update npm dependencies
   * Move serve to devDependencies
