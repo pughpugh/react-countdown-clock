@@ -24,6 +24,15 @@ async function build() {
 		format: "esm",
 	});
 
+	// Build demo page
+	await esbuild.build({
+		...sharedOptions,
+		entryPoints: ["src/demo.jsx"],
+		external: ["react", "react-dom", "prop-types"],
+		outfile: "demo.js",
+		format: "esm",
+	});
+
 	console.log("Build complete!");
 }
 
