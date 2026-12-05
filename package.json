@@ -1,9 +1,12 @@
 {
 	"name": "react-countdown-clock",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "HTML5 canvas countdown clock React component",
 	"main": "build/index.js",
 	"module": "build/index.esm.js",
+	"files": [
+		"build"
+	],
 	"scripts": {
 		"build": "node build.mjs",
 		"test": "vitest run",
@@ -27,18 +30,18 @@
 	},
 	"homepage": "https://www.hughgallagher.co.uk",
 	"devDependencies": {
-		"@biomejs/biome": "2.5.11",
+		"@biomejs/biome": "2.6.10",
 		"@testing-library/react": "^16.3.3",
 		"esbuild": "^0.28.2",
-		"happy-dom": "^20.13.2",
-		"react": "^19.2.8",
-		"vitest": "^4.1.11"
+		"happy-dom": "^21.0.4",
+		"react": "^19.3.1",
+		"serve": "^14.2.8",
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
 		"react": "^18.2.0 || ^19.0.0"
 	},
 	"dependencies": {
-		"prop-types": "^15.8.1",
-		"serve": "^14.2.6"
+		"prop-types": "^15.8.1"
 	}
 }

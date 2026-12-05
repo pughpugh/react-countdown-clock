@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 - Dec 5, 2026
+  * Update npm dependencies
+  * Move serve to devDependencies
+  * Clean up published package files and remove legacy config
+
 ## 3.0.0 - Sep 3, 2026
   * Rewrite component in modern JavaScript with Hooks
   * Build with esbuild and support ESM and CJS modules
