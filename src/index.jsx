@@ -6,6 +6,8 @@ const ReactCountdownClock = ({
 	size = 300,
 	weight,
 	color = "#000",
+	fontColor,
+	backgroundColor,
 	fontSize = "auto",
 	font = "Arial",
 	alpha = 1,
@@ -26,6 +28,8 @@ const ReactCountdownClock = ({
 	const prevPausedRef = useRef(paused);
 	const prevSecondsRef = useRef(seconds);
 	const prevColorRef = useRef(color);
+	const prevFontColorRef = useRef(fontColor);
+	const prevBackgroundColorRef = useRef(backgroundColor);
 
 	const scale =
 		typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
@@ -117,14 +121,22 @@ const ReactCountdownClock = ({
 		ctx.save();
 		ctx.scale(scale, scale);
 		ctx.beginPath();
-		ctx.globalAlpha = alpha / 3;
-		ctx.fillStyle = color;
+		ctx.globalAlpha = backgroundColor ? alpha : alpha / 3;
+		ctx.fillStyle = backgroundColor || color;
 		ctx.arc(radius, radius, radius, 0, Math.PI * 2, false);
 		ctx.arc(radius, radius, innerRadius, Math.PI * 2, 0, true);
 		ctx.closePath();
 		ctx.fill();
 		ctx.restore();
-	}, [clearBackground, scale, alpha, color, radius, innerRadius]);
+	}, [
+		clearBackground,
+		scale,
+		alpha,
+		color,
+		backgroundColor,
+		radius,
+		innerRadius,
+	]);
 
 	const drawTimer = useCallback(
 		(secs) => {
@@ -141,9 +153,10 @@ const ReactCountdownClock = ({
 			ctx.textAlign = "center";
 			ctx.textBaseline = "middle";
 			ctx.globalAlpha = alpha;
-			ctx.fillStyle = color;
+			ctx.fillStyle = fontColor || color;
 			ctx.font = `bold ${getFontSize(fTime)} ${font}`;
 			ctx.fillText(text, radius, radius);
+			ctx.fillStyle = color;
 			ctx.beginPath();
 			ctx.arc(radius, radius, radius, Math.PI * 1.5, Math.PI * percent, false);
 			ctx.arc(
@@ -166,6 +179,7 @@ const ReactCountdownClock = ({
 			scale,
 			alpha,
 			color,
+			fontColor,
 			getFontSize,
 			font,
 			radius,
@@ -233,8 +247,12 @@ const ReactCountdownClock = ({
 				shouldStart = true;
 			}
 		}
-		// Check if color changed
-		else if (prevColorRef.current !== color) {
+		// Check if color props changed
+		else if (
+			prevColorRef.current !== color ||
+			prevFontColorRef.current !== fontColor ||
+			prevBackgroundColorRef.current !== backgroundColor
+		) {
 			drawBackground();
 			updateCanvas(secondsLeftRef.current);
 		}
@@ -255,10 +273,14 @@ const ReactCountdownClock = ({
 		prevSecondsRef.current = seconds;
 		prevPausedRef.current = paused;
 		prevColorRef.current = color;
+		prevFontColorRef.current = fontColor;
+		prevBackgroundColorRef.current = backgroundColor;
 	}, [
 		seconds,
 		paused,
 		color,
+		fontColor,
+		backgroundColor,
 		stopTimer,
 		drawBackground,
 		updateCanvas,
@@ -307,6 +329,8 @@ ReactCountdownClock.propTypes = {
 	size: PropTypes.number,
 	weight: PropTypes.number,
 	color: PropTypes.string,
+	fontColor: PropTypes.string,
+	backgroundColor: PropTypes.string,
 	fontSize: PropTypes.string,
 	font: PropTypes.string,
 	alpha: PropTypes.number,

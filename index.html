@@ -60,6 +60,27 @@
       margin-bottom: 8px;
       color: #94a3b8;
     }
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .field-header label {
+      margin-bottom: 0;
+    }
+    .field-reset {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .field-reset:hover {
+      text-decoration: underline;
+    }
     .field input[type="text"],
     .field input[type="number"],
     .field select {
@@ -169,6 +190,8 @@
       const [size, setSize] = React.useState(350);
       const [weight, setWeight] = React.useState(50); // 0 means undefined
       const [color, setColor] = React.useState('#3b82f6');
+      const [fontColor, setFontColor] = React.useState('');
+      const [backgroundColor, setBackgroundColor] = React.useState('');
       const [fontSize, setFontSize] = React.useState('auto');
       const [font, setFont] = React.useState('Inter, sans-serif');
       const [alpha, setAlpha] = React.useState(1);
@@ -207,6 +230,38 @@
           
           e(Field, { label: 'Color' }, 
             e('input', { type: 'color', value: color, onChange: e => setColor(e.target.value) })
+          ),
+
+          e('div', { className: 'field' },
+            e('div', { className: 'field-header' },
+              e('label', null, 'Font Color'),
+              fontColor && e('button', {
+                type: 'button',
+                className: 'field-reset',
+                onClick: () => setFontColor('')
+              }, 'Reset')
+            ),
+            e('input', {
+              type: 'color',
+              value: fontColor || color,
+              onChange: e => setFontColor(e.target.value)
+            })
+          ),
+
+          e('div', { className: 'field' },
+            e('div', { className: 'field-header' },
+              e('label', null, 'Background Color'),
+              backgroundColor && e('button', {
+                type: 'button',
+                className: 'field-reset',
+                onClick: () => setBackgroundColor('')
+              }, 'Reset')
+            ),
+            e('input', {
+              type: 'color',
+              value: backgroundColor || color,
+              onChange: e => setBackgroundColor(e.target.value)
+            })
           ),
           
           e(Field, { label: `Alpha (${alpha})` }, 
@@ -262,6 +317,8 @@
             size,
             weight: weight > 0 ? weight : undefined,
             color,
+            fontColor: fontColor || undefined,
+            backgroundColor: backgroundColor || undefined,
             fontSize,
             font,
             alpha,
