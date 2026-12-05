@@ -1,32 +1,37 @@
 Just to remind myself of my own release process for this repo.
 
 1. Make some changes / merge PR
-2. Bump version in `package.json` (and `package-lock.json`)
-3. Update `README.md` if needed
-4. Update `CHANGELOG.md`
-5. Lint, test, and build
+2. Update `README.md` if needed
+3. Update `CHANGELOG.md`
+4. Lint, test, and build
 
         npm run lint
         npm test
         npm run build
 
-6. Test the demo works
+5. Test the demo works
 
         npx serve
 
    Open the served URL (e.g. `http://localhost:3000`) in a browser.
 
-7. Commit, tag, and push the release
+6. Commit your changes
 
         git commit
-        git tag v3.0.x
-        git push
-        git push --tags
+
+7. Bump version, tag, and push
+
+        npm version patch   # or minor / major
+        git push --follow-tags
 
    (GitHub Pages deploys automatically from `master`.)
 
-8. Publish on npm
+8. Create GitHub release
+
+        gh release create v3.x.x --generate-notes
+
+9. Publish on npm
 
         npm publish
 
-9. Cup of tea
+10. Cup of tea
