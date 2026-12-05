@@ -41,6 +41,17 @@ npm install react-countdown-clock
 | paused           | boolean        | false   | Pause countdown of the timer                              |
 | pausedText       | string         |         | Text to display when paused, defaults to the current time |
 
+## Restarting the timer
+
+To reset the timer back to the same `seconds` value, change React's `key` prop to remount the component:
+
+```jsx
+const [key, setKey] = useState(0);
+
+<ReactCountdownClock key={key} seconds={60} />
+<button onClick={() => setKey(key + 1)}>Restart</button>
+```
+
 ## Bugs & Contributions
 
 Bugs, features and pull requests always welcome.

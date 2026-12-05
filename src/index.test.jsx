@@ -60,4 +60,32 @@ describe("ReactCountdownClock", () => {
 
 		expect(onClickMock).toHaveBeenCalledTimes(1);
 	});
+
+	it("restarts when the key prop changes", () => {
+		const onCompleteMock = vi.fn();
+		const { rerender } = render(
+			<ReactCountdownClock key={0} seconds={2} onComplete={onCompleteMock} />,
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(1000);
+		});
+		expect(onCompleteMock).not.toHaveBeenCalled();
+
+		rerender(
+			<ReactCountdownClock key={1} seconds={2} onComplete={onCompleteMock} />,
+		);
+
+		// Old timer would have completed by now if unmount cleanup failed
+		act(() => {
+			vi.advanceTimersByTime(1500);
+		});
+		expect(onCompleteMock).not.toHaveBeenCalled();
+
+		// New timer completes after its full 2s duration
+		act(() => {
+			vi.advanceTimersByTime(1000);
+		});
+		expect(onCompleteMock).toHaveBeenCalledTimes(1);
+	});
 });
