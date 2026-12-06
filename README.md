@@ -1,66 +1,182 @@
+[![npm version](https://img.shields.io/npm/v/react-countdown-clock.svg)](https://www.npmjs.com/package/react-countdown-clock)
+[![npm downloads](https://img.shields.io/npm/dm/react-countdown-clock.svg)](https://www.npmjs.com/package/react-countdown-clock)
+[![Tests](https://github.com/pughpugh/react-countdown-clock/actions/workflows/test.yml/badge.svg)](https://github.com/pughpugh/react-countdown-clock/actions/workflows/test.yml)
+[![Lint and Format](https://github.com/pughpugh/react-countdown-clock/actions/workflows/lint.yml/badge.svg)](https://github.com/pughpugh/react-countdown-clock/actions/workflows/lint.yml)
+[![License: ISC](https://img.shields.io/npm/l/react-countdown-clock.svg)](./LICENSE.md)
+
 # React Countdown Clock
 
-A HTML 5 canvas countdown clock as a React component.
+A lightweight, customizable HTML5 canvas countdown clock component for React.
 
-![Screenshot](http://pughpugh.github.io/react-countdown-clock/animated.gif)
+<p>
+  <a href="https://pughpugh.github.io/react-countdown-clock/">
+    <img src="https://raw.githubusercontent.com/pughpugh/react-countdown-clock/master/animated.gif" alt="React Countdown Clock preview" />
+  </a>
+</p>
 
-## Demo
+<p>
+  <a href="https://pughpugh.github.io/react-countdown-clock/">
+    <img src="https://img.shields.io/badge/Try_the_Live_Demo-3b82f6?style=for-the-badge" alt="Try the Live Demo" />
+  </a>
+</p>
 
-[pughpugh.github.io/react-countdown-clock](http://pughpugh.github.io/react-countdown-clock)
+## Features
+
+- **Smooth 60fps rendering** — Driven by `requestAnimationFrame` on HTML5 `<canvas>`
+- **Retina / High-DPI ready** — Automatically scales to `window.devicePixelRatio`
+- **Flexible time formatting** — Supports `hh:mm:ss` and raw `seconds` modes, with optional tenths-of-a-second precision in the final 10 seconds
+- **Customizable styling** — Configure size, ring weight, arc/text/track colors, opacity, font family, and font size
+- **Interactive** — Built-in pause/resume state with custom paused text, click and keyboard (`Enter`) handlers, and completion callbacks
+- **Modern packaging** — Ships ESM and CommonJS builds, SSR-safe, and supports React 18 & 19
 
 ## Installation
 
-```
+```bash
 npm install react-countdown-clock
 ```
 
-## Usage
+Or with Yarn / pnpm:
 
-```javascript
-<ReactCountdownClock seconds={60}
-                     color="#000"
-                     alpha={0.9}
-                     size={300}
-                     onComplete={myCallback} />
+```bash
+yarn add react-countdown-clock
+# or
+pnpm add react-countdown-clock
 ```
 
-## Props
+> **Peer dependencies:** Requires `react` `^18.2.0 || ^19.0.0`.
 
-| prop             | type           | default | description                                               |
-|------------------|----------------|---------|-----------------------------------------------------------|
-| alpha            | float          | 1.0     | Alpha transparency of counter                             |
-| backgroundColor  | string         | `color` | Colour of background ring (at 1/3 alpha if unset)         |
-| color            | string         | #000    | Colour of counter                                         |
-| font             | string         | Arial   | Font of counter                                           |
-| fontColor        | string         | `color` | Colour of counter text                                    |
-| fontSize         | integer/string | auto    | px size of font. `auto` for dynamic sizing.               |
-| onComplete       | func           |         | Callback when time completes                              |
-| paused           | boolean        | false   | Pause countdown of the timer                              |
-| pausedText       | string         |         | Text to display when paused, defaults to the current time |
-| seconds          | integer        | 60      | Seconds to countdown                                      |
-| showMilliseconds | boolean        | true    | Show milliseconds for last 10 seconds                     |
-| size             | integer        | 300     | Width & height of canvas element                          |
-| timeFormat       | string         | seconds | Counter style; `seconds` or `hms`                         |
-| weight           | integer        |         | Weight of circle, in pixels                               |
-
-## Restarting the timer
-
-To reset the timer back to the same `seconds` value, change React's `key` prop to remount the component:
+## Quick Start
 
 ```jsx
-const [key, setKey] = useState(0);
+import ReactCountdownClock from "react-countdown-clock";
 
-<ReactCountdownClock key={key} seconds={60} />
-<button onClick={() => setKey(key + 1)}>Restart</button>
+export function Timer() {
+  return (
+    <ReactCountdownClock
+      seconds={60}
+      color="#3b82f6"
+      alpha={0.9}
+      size={300}
+      onComplete={() => console.log("Time's up!")}
+    />
+  );
+}
 ```
 
-## Bugs & Contributions
+## Examples
 
-Bugs, features and pull requests always welcome.
+### Pausing and resuming
 
-[github.com/pughpugh/react-countdown-clock/issues](https://github.com/pughpugh/react-countdown-clock/issues)
+Use the `paused` prop to control playback and `onClick` to toggle it directly from the clock:
 
-Also, it's always just nice to hear how people are using it. Feel free to get in touch.
+```jsx
+import { useState } from "react";
+import ReactCountdownClock from "react-countdown-clock";
 
-* Email: [hugh@hcgallagher.co.uk](mailto:hugh@hcgallagher.co.uk)
-* Web: [www.hughgallagher.co.uk](http://www.hughgallagher.co.uk/)
+export function PausableTimer() {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <ReactCountdownClock
+      seconds={90}
+      color="#10b981"
+      paused={paused}
+      pausedText="Paused"
+      onClick={() => setPaused((prev) => !prev)}
+    />
+  );
+}
+```
+
+### Restarting the timer
+
+Changing `seconds` automatically resets the countdown. To restart back to the *same* `seconds` value, update React's `key` prop to remount the component:
+
+```jsx
+import { useState } from "react";
+import ReactCountdownClock from "react-countdown-clock";
+
+export function ResettableTimer() {
+  const [key, setKey] = useState(0);
+
+  return (
+    <div>
+      <ReactCountdownClock key={key} seconds={60} />
+      <button type="button" onClick={() => setKey((k) => k + 1)}>
+        Restart
+      </button>
+    </div>
+  );
+}
+```
+
+### Custom colors and ring styling
+
+```jsx
+<ReactCountdownClock
+  seconds={300}
+  size={240}
+  weight={24}
+  color="#6366f1"
+  backgroundColor="#e0e7ff"
+  fontColor="#1e1b4b"
+  font="Inter, sans-serif"
+  timeFormat="hms"
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `alpha` | `number` | `1` | Opacity of the canvas (`0` to `1`). |
+| `backgroundColor` | `string` | `color` | Color of the background ring track. Defaults to `color` at `alpha / 3` opacity; renders at full `alpha` when set explicitly. |
+| `color` | `string` | `"#000"` | Primary color of the countdown arc (also used as the fallback for `fontColor` and `backgroundColor`). |
+| `font` | `string` | `"Arial"` | CSS font family used for the countdown text. |
+| `fontColor` | `string` | `color` | Color of the countdown text. |
+| `fontSize` | `string` | `"auto"` | CSS font size (e.g. `"32px"`). When `"auto"`, scales dynamically with `size` and text length. |
+| `onClick` | `() => void` | — | Callback fired when the clock is clicked or activated via the `Enter` key. |
+| `onComplete` | `() => void` | — | Callback fired when the countdown reaches `0`. |
+| `paused` | `boolean` | `false` | Pauses the countdown when `true`. |
+| `pausedText` | `string` | — | Text displayed while paused. Defaults to the current remaining time. |
+| `seconds` | `number` | `60` | Countdown duration in seconds. Updating this value resets the timer. |
+| `showMilliseconds` | `boolean` | `true` | Shows tenths of a second (`0.1s`) during the final 10 seconds. |
+| `size` | `number` | `300` | Width and height of the canvas element in pixels. |
+| `timeFormat` | `"hms" \| "seconds"` | `"hms"` | Display format: `"hms"` (`hh:mm:ss` / `mm:ss` / `s`) or `"seconds"` (total remaining seconds). |
+| `weight` | `number` | *auto* | Thickness of the countdown ring in pixels. Defaults to `radius - radius / 1.8` (~22% of `size`). |
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Run the test suite (Vitest)
+npm test
+
+# Lint and check formatting (Biome)
+npm run lint
+
+# Build CJS, ESM, and demo bundles
+npm run build
+
+# Preview the interactive demo locally
+npx serve
+```
+
+See [CHANGELOG.md](./CHANGELOG.md) for release history.
+
+## Contributing
+
+Bug reports, feature requests, and pull requests are welcome on [GitHub Issues](https://github.com/pughpugh/react-countdown-clock/issues).
+
+If you're using `react-countdown-clock` in a project, feel free to say hello:
+
+- Email: [hugh@hcgallagher.co.uk](mailto:hugh@hcgallagher.co.uk)
+- Web: [hughgallagher.co.uk](https://www.hughgallagher.co.uk/)
+
+## License
+
+[ISC](./LICENSE.md) © Hugh Gallagher
