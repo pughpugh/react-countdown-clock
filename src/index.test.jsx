@@ -607,4 +607,71 @@ describe("ReactCountdownClock", () => {
 			HTMLCanvasElement.prototype.getContext = originalGetContext;
 		}
 	});
+
+	it("draws numeric digits in fixed-width slots so positions do not jitter across proportional widths", () => {
+		const calls = [];
+		const charWidths = { 1: 12, 8: 20, 9: 20, ".": 6 };
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			font: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			measureText: (str) => ({ width: charWidths[str] ?? 18 }),
+			fillText: vi.fn((text, x, y) => calls.push({ text, x, y })),
+		});
+
+		try {
+			const { rerender } = render(
+				<ReactCountdownClock
+					seconds={9.1}
+					size={200}
+					showMilliseconds={true}
+					paused={true}
+				/>,
+			);
+			const draws91 = calls.slice(-3);
+
+			calls.length = 0;
+			rerender(
+				<ReactCountdownClock
+					seconds={9.8}
+					size={200}
+					showMilliseconds={true}
+					paused={true}
+				/>,
+			);
+			const draws98 = calls.slice(-3);
+
+			// Same x positions for all 3 slots ("9", ".", "1" vs "9", ".", "8")
+			expect(draws91.map((d) => d.text)).toEqual(["9", ".", "1"]);
+			expect(draws98.map((d) => d.text)).toEqual(["9", ".", "8"]);
+			expect(draws91.map((d) => d.x)).toEqual(draws98.map((d) => d.x));
+
+			// Non-numeric text (pausedText) still draws as a single proportional string
+			calls.length = 0;
+			rerender(
+				<ReactCountdownClock
+					seconds={9.8}
+					size={200}
+					paused={true}
+					pausedText="Paused"
+				/>,
+			);
+			expect(calls[calls.length - 1]).toEqual({
+				text: "Paused",
+				x: 100,
+				y: 100,
+			});
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
 });

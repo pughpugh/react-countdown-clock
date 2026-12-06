@@ -36,6 +36,7 @@ const ReactCountdownClock = ({
 	const onTickRef = useRef(onTick);
 	const onPauseRef = useRef(onPause);
 	const formatTimeRef = useRef(formatTime);
+	const digitWidthCacheRef = useRef({ font: "", width: 0 });
 	const hasFormatTime = typeof formatTime === "function";
 	const prevPausedRef = useRef(paused);
 	const prevSecondsRef = useRef(seconds);
@@ -175,6 +176,32 @@ const ReactCountdownClock = ({
 		innerRadius,
 	]);
 
+	const drawCenteredText = useCallback((ctx, text, cx, cy) => {
+		if (typeof ctx.measureText === "function" && /^[0-9:.]+$/.test(text)) {
+			let digitWidth;
+			if (digitWidthCacheRef.current.font === ctx.font) {
+				digitWidth = digitWidthCacheRef.current.width;
+			} else {
+				digitWidth = 0;
+				for (let d = 0; d <= 9; d++) {
+					digitWidth = Math.max(digitWidth, ctx.measureText(`${d}`).width);
+				}
+				digitWidthCacheRef.current = { font: ctx.font, width: digitWidth };
+			}
+			const widths = Array.from(text, (ch) =>
+				ch >= "0" && ch <= "9" ? digitWidth : ctx.measureText(ch).width,
+			);
+			const totalWidth = widths.reduce((sum, w) => sum + w, 0);
+			let x = cx - totalWidth / 2;
+			for (let i = 0; i < text.length; i++) {
+				ctx.fillText(text[i], x + widths[i] / 2, cy);
+				x += widths[i];
+			}
+		} else {
+			ctx.fillText(text, cx, cy);
+		}
+	}, []);
+
 	const drawTimer = useCallback(
 		(secs) => {
 			const canvas = timerCanvasRef.current;
@@ -190,7 +217,7 @@ const ReactCountdownClock = ({
 					ctx.globalAlpha = alpha;
 					ctx.fillStyle = fontColor || color;
 					ctx.font = `bold ${getFontSize(completedText)} ${font}`;
-					ctx.fillText(completedText, radius, radius);
+					drawCenteredText(ctx, completedText, radius, radius);
 					ctx.restore();
 				}
 				return;
@@ -208,7 +235,7 @@ const ReactCountdownClock = ({
 			ctx.globalAlpha = alpha;
 			ctx.fillStyle = fontColor || color;
 			ctx.font = `bold ${getFontSize(fTime)} ${font}`;
-			ctx.fillText(text, radius, radius);
+			drawCenteredText(ctx, text, radius, radius);
 			ctx.fillStyle = color;
 			ctx.beginPath();
 			ctx.arc(radius, radius, radius, Math.PI * 1.5, Math.PI * percent, false);
@@ -236,6 +263,7 @@ const ReactCountdownClock = ({
 			color,
 			fontColor,
 			getFontSize,
+			drawCenteredText,
 			font,
 			radius,
 			innerRadius,
