@@ -31,6 +31,7 @@ const Demo = () => {
 	const [showMilliseconds, setShowMilliseconds] = useState(true);
 	const [paused, setPaused] = useState(false);
 	const [pausedText, setPausedText] = useState("⏸");
+	const [completedText, setCompletedText] = useState("");
 	const [completed, setCompleted] = useState(false);
 	const [resetKey, setResetKey] = useState(0);
 
@@ -176,6 +177,16 @@ const Demo = () => {
 					/>
 				</Field>
 
+				<Field label="Completed Text" htmlFor="completedText">
+					<input
+						id="completedText"
+						type="text"
+						value={completedText}
+						placeholder="e.g., Done, 00:00"
+						onChange={(e) => setCompletedText(e.target.value)}
+					/>
+				</Field>
+
 				<label className="field field-row">
 					<input
 						type="checkbox"
@@ -218,6 +229,7 @@ const Demo = () => {
 					showMilliseconds={showMilliseconds}
 					paused={paused}
 					pausedText={pausedText}
+					completedText={completedText || undefined}
 					onComplete={() => {
 						console.log("Timer completed!");
 						setCompleted(true);

@@ -520,4 +520,91 @@ describe("ReactCountdownClock", () => {
 			HTMLCanvasElement.prototype.getContext = originalGetContext;
 		}
 	});
+
+	it("leaves the timer canvas blank on completion when completedText is omitted", () => {
+		const fillTextCalls = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			fillText: vi.fn((text) => fillTextCalls.push(text)),
+		});
+
+		try {
+			const onCompleteMock = vi.fn();
+			render(<ReactCountdownClock seconds={1} onComplete={onCompleteMock} />);
+
+			fillTextCalls.length = 0;
+			act(() => {
+				vi.advanceTimersByTime(1500);
+			});
+
+			expect(onCompleteMock).toHaveBeenCalledTimes(1);
+			// The last clear happened on completion without drawing any completion text
+			expect(fillTextCalls).not.toContain("0");
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
+
+	it("renders completedText on completion without re-firing onComplete on prop updates", () => {
+		const fillTextCalls = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			fillText: vi.fn((text) => fillTextCalls.push(text)),
+		});
+
+		try {
+			const onCompleteMock = vi.fn();
+			const { rerender } = render(
+				<ReactCountdownClock
+					seconds={1}
+					completedText="Done"
+					onComplete={onCompleteMock}
+				/>,
+			);
+
+			act(() => {
+				vi.advanceTimersByTime(1500);
+			});
+
+			expect(onCompleteMock).toHaveBeenCalledTimes(1);
+			expect(fillTextCalls[fillTextCalls.length - 1]).toBe("Done");
+
+			rerender(
+				<ReactCountdownClock
+					seconds={1}
+					completedText="00:00"
+					onComplete={onCompleteMock}
+				/>,
+			);
+
+			act(() => {
+				vi.advanceTimersByTime(500);
+			});
+
+			expect(onCompleteMock).toHaveBeenCalledTimes(1);
+			expect(fillTextCalls[fillTextCalls.length - 1]).toBe("00:00");
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
 });

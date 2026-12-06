@@ -168,6 +168,7 @@ Use `"mm:ss"` or `"hh:mm:ss"` for zero-padded, fixed-width formatting throughout
 | `alpha` | `number` | `1` | Opacity of the canvas (`0` to `1`). |
 | `backgroundColor` | `string` | `color` | Color of the background ring track. Defaults to `color` at `alpha / 3` opacity; renders at full `alpha` when set explicitly. |
 | `color` | `string` | `"#000"` | Primary color of the countdown arc (also used as the fallback for `fontColor` and `backgroundColor`). |
+| `completedText` | `string` | — | Optional text displayed when the countdown reaches `0` (e.g. `"0"`, `"Done"`, `"00:00"`). Leaves the center blank when omitted. |
 | `duration` | `number` | `seconds` | Total duration in seconds represented by a full ring. Useful for starting mid-way through a countdown (e.g. `seconds={30} duration={60}`). |
 | `font` | `string` | `"Arial"` | CSS font family used for the countdown text. |
 | `fontColor` | `string` | `color` | Color of the countdown text. |

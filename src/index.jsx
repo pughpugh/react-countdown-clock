@@ -21,6 +21,7 @@ const ReactCountdownClock = ({
 	showMilliseconds = true,
 	paused = false,
 	pausedText,
+	completedText,
 }) => {
 	const backgroundCanvasRef = useRef(null);
 	const timerCanvasRef = useRef(null);
@@ -29,6 +30,7 @@ const ReactCountdownClock = ({
 	const timerIdRef = useRef(null);
 	const lastFrameTimeRef = useRef(null);
 	const secondsLeftRef = useRef(paused ? seconds : seconds - 0.01);
+	const completedRef = useRef(false);
 	const lastTickSecondRef = useRef(Math.ceil(secondsLeftRef.current));
 	const onCompleteRef = useRef(onComplete);
 	const onTickRef = useRef(onTick);
@@ -175,14 +177,29 @@ const ReactCountdownClock = ({
 
 	const drawTimer = useCallback(
 		(secs) => {
+			const canvas = timerCanvasRef.current;
+			if (!canvas) return;
+			const ctx = canvas.getContext("2d");
+
+			if (secs <= 0) {
+				if (completedText != null) {
+					ctx.save();
+					ctx.scale(scale, scale);
+					ctx.textAlign = "center";
+					ctx.textBaseline = "middle";
+					ctx.globalAlpha = alpha;
+					ctx.fillStyle = fontColor || color;
+					ctx.font = `bold ${getFontSize(completedText)} ${font}`;
+					ctx.fillText(completedText, radius, radius);
+					ctx.restore();
+				}
+				return;
+			}
+
 			const clampedSecs = Math.min(secs, totalDuration);
 			const percent = fraction * clampedSecs + 1.5;
 			const fTime = formattedTime(secs);
 			const text = paused && pausedText != null ? pausedText : fTime;
-
-			const canvas = timerCanvasRef.current;
-			if (!canvas) return;
-			const ctx = canvas.getContext("2d");
 
 			ctx.save();
 			ctx.scale(scale, scale);
@@ -213,6 +230,7 @@ const ReactCountdownClock = ({
 			formattedTime,
 			paused,
 			pausedText,
+			completedText,
 			scale,
 			alpha,
 			color,
@@ -259,12 +277,13 @@ const ReactCountdownClock = ({
 
 			if (secondsLeftRef.current <= 0) {
 				secondsLeftRef.current = 0;
+				completedRef.current = true;
 				if (lastTickSecondRef.current !== 0) {
 					lastTickSecondRef.current = 0;
 					onTickRef.current?.(0);
 				}
 				onCompleteRef.current?.();
-				clearTimer();
+				updateCanvas(0);
 			} else {
 				const currentSecond = Math.ceil(secondsLeftRef.current);
 				if (currentSecond < lastTickSecondRef.current) {
@@ -275,7 +294,7 @@ const ReactCountdownClock = ({
 				timerIdRef.current = requestAnimationFrame(tick);
 			}
 		},
-		[clearTimer, updateCanvas],
+		[updateCanvas],
 	);
 
 	const startTimer = useCallback(() => {
@@ -291,6 +310,7 @@ const ReactCountdownClock = ({
 		// Check if seconds changed
 		if (prevSecondsRef.current !== seconds) {
 			secondsLeftRef.current = paused ? seconds : seconds - 0.01;
+			completedRef.current = false;
 			lastTickSecondRef.current = Math.ceil(secondsLeftRef.current);
 			stopTimer();
 			drawBackground();
@@ -312,9 +332,9 @@ const ReactCountdownClock = ({
 		}
 		// Check if paused changed
 		else if (prevPausedRef.current !== paused) {
-			if (!paused) {
+			if (!paused && !completedRef.current) {
 				shouldStart = true;
-			} else {
+			} else if (paused) {
 				stopTimer();
 				updateCanvas(secondsLeftRef.current);
 				onPauseRef.current?.(secondsLeftRef.current);
@@ -346,7 +366,7 @@ const ReactCountdownClock = ({
 	useEffect(() => {
 		drawBackground();
 		updateCanvas(secondsLeftRef.current);
-		if (!paused) {
+		if (!paused && !completedRef.current) {
 			startTimer();
 		}
 		return () => {
@@ -399,6 +419,7 @@ ReactCountdownClock.propTypes = {
 	showMilliseconds: PropTypes.bool,
 	paused: PropTypes.bool,
 	pausedText: PropTypes.string,
+	completedText: PropTypes.string,
 };
 
 export default ReactCountdownClock;
