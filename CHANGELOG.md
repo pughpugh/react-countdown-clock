@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.0 - Dec 6, 2026
+  * Add `duration` prop for partial / mid-countdown starts #40 #50
+  * Add `onTick` and `onPause` callbacks and stabilize callback refs #28 #33
+  * Add `"mm:ss"` and `"hh:mm:ss"` fixed-width `timeFormat` options and custom `formatTime` prop #19
+  * Add `completedText` prop for optional text when the timer finishes
+  * Render numeric digits in fixed-width slots to eliminate horizontal text jitter
+  * Update README and capture new animated preview GIF
+
 ## 3.1.0 - Dec 5, 2026
   * Add fontColor and backgroundColor props #25
   * Document restarting the timer with the key prop #42
