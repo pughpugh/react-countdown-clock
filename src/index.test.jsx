@@ -307,4 +307,82 @@ describe("ReactCountdownClock", () => {
 			HTMLCanvasElement.prototype.getContext = originalGetContext;
 		}
 	});
+
+	it("calls onTick once per whole-second transition down to 0", () => {
+		const onTickMock = vi.fn();
+		const onCompleteMock = vi.fn();
+		render(
+			<ReactCountdownClock
+				seconds={3}
+				onTick={onTickMock}
+				onComplete={onCompleteMock}
+			/>,
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(3500);
+		});
+
+		expect(onTickMock.mock.calls.map(([s]) => s)).toEqual([2, 1, 0]);
+		expect(onCompleteMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("calls onPause with remaining seconds when paused transitions from false to true", () => {
+		const onPauseMock = vi.fn();
+		const { rerender } = render(
+			<ReactCountdownClock seconds={10} paused={false} onPause={onPauseMock} />,
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(2500);
+		});
+		expect(onPauseMock).not.toHaveBeenCalled();
+
+		rerender(
+			<ReactCountdownClock seconds={10} paused={true} onPause={onPauseMock} />,
+		);
+
+		expect(onPauseMock).toHaveBeenCalledTimes(1);
+		const remaining = onPauseMock.mock.calls[0][0];
+		expect(remaining).toBeGreaterThan(7);
+		expect(remaining).toBeLessThan(8);
+	});
+
+	it("does not call onPause when mounted already paused", () => {
+		const onPauseMock = vi.fn();
+		render(
+			<ReactCountdownClock seconds={10} paused={true} onPause={onPauseMock} />,
+		);
+
+		expect(onPauseMock).not.toHaveBeenCalled();
+	});
+
+	it("does not interrupt countdown when inline callback props change across renders", () => {
+		const onCompleteMock = vi.fn();
+		const { rerender } = render(
+			<ReactCountdownClock
+				seconds={2}
+				onTick={() => {}}
+				onComplete={() => onCompleteMock()}
+			/>,
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(1000);
+		});
+
+		rerender(
+			<ReactCountdownClock
+				seconds={2}
+				onTick={() => {}}
+				onComplete={() => onCompleteMock()}
+			/>,
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(1200);
+		});
+
+		expect(onCompleteMock).toHaveBeenCalledTimes(1);
+	});
 });

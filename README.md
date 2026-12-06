@@ -65,9 +65,9 @@ export function Timer() {
 
 ## Examples
 
-### Pausing and resuming
+### Pausing, resuming, and tracking progress
 
-Use the `paused` prop to control playback and `onClick` to toggle it directly from the clock:
+Use `paused` to control playback, `onPause` to capture remaining seconds when paused, and `onTick` to react to each whole-second transition (e.g. sound cues):
 
 ```jsx
 import { useState } from "react";
@@ -83,6 +83,12 @@ export function PausableTimer() {
       paused={paused}
       pausedText="Paused"
       onClick={() => setPaused((prev) => !prev)}
+      onPause={(remaining) => console.log(`Paused with ${remaining.toFixed(1)}s left`)}
+      onTick={(remaining) => {
+        if (remaining <= 5 && remaining > 0) {
+          console.log(`Beep: ${remaining}`);
+        }
+      }}
     />
   );
 }
@@ -149,6 +155,8 @@ Use `duration` to define the full ring length separately from the starting `seco
 | `fontSize` | `string` | `"auto"` | CSS font size (e.g. `"32px"`). When `"auto"`, scales dynamically with `size` and text length. |
 | `onClick` | `() => void` | — | Callback fired when the clock is clicked or activated via the `Enter` key. |
 | `onComplete` | `() => void` | — | Callback fired when the countdown reaches `0`. |
+| `onPause` | `(secondsRemaining: number) => void` | — | Callback fired with the exact remaining seconds when `paused` transitions from `false` to `true`. |
+| `onTick` | `(secondsRemaining: number) => void` | — | Callback fired once per whole-second transition (e.g. `5`, `4`, `3`, `2`, `1`, `0`). |
 | `paused` | `boolean` | `false` | Pauses the countdown when `true`. |
 | `pausedText` | `string` | — | Text displayed while paused. Defaults to the current remaining time. |
 | `seconds` | `number` | `60` | Countdown duration in seconds. Updating this value resets the timer. |

@@ -31,7 +31,14 @@ const Demo = () => {
 	const [showMilliseconds, setShowMilliseconds] = useState(true);
 	const [paused, setPaused] = useState(false);
 	const [pausedText, setPausedText] = useState("⏸");
+	const [completed, setCompleted] = useState(false);
 	const [resetKey, setResetKey] = useState(0);
+
+	const restartTimer = () => {
+		setCompleted(false);
+		setPaused(false);
+		setResetKey((k) => k + 1);
+	};
 
 	return (
 		<div className="demo-container">
@@ -43,7 +50,10 @@ const Demo = () => {
 						id="seconds"
 						type="number"
 						value={seconds}
-						onChange={(e) => setSeconds(Number(e.target.value))}
+						onChange={(e) => {
+							setSeconds(Number(e.target.value));
+							setCompleted(false);
+						}}
 					/>
 				</Field>
 
@@ -183,11 +193,7 @@ const Demo = () => {
 				</label>
 
 				<div style={{ marginTop: "30px" }}>
-					<button
-						type="button"
-						className="reset"
-						onClick={() => setResetKey(resetKey + 1)}
-					>
+					<button type="button" className="reset" onClick={restartTimer}>
 						Reset Timer
 					</button>
 				</div>
@@ -210,9 +216,40 @@ const Demo = () => {
 					showMilliseconds={showMilliseconds}
 					paused={paused}
 					pausedText={pausedText}
-					onComplete={() => console.log("Timer completed!")}
-					onClick={() => setPaused((p) => !p)}
+					onComplete={() => {
+						console.log("Timer completed!");
+						setCompleted(true);
+					}}
+					onTick={(remaining) => console.log(`Tick: ${remaining}s remaining`)}
+					onPause={(remaining) =>
+						console.log(`Paused with ${remaining.toFixed(2)}s remaining`)
+					}
+					onClick={() => {
+						if (completed) {
+							restartTimer();
+						} else {
+							setPaused((p) => !p);
+						}
+					}}
 				/>
+				<div className="preview-actions">
+					{!completed && (
+						<button
+							type="button"
+							className="preview-btn"
+							onClick={() => setPaused((p) => !p)}
+						>
+							{paused ? "Resume" : "Pause"}
+						</button>
+					)}
+					<button
+						type="button"
+						className={`preview-btn${completed ? " preview-btn-primary" : ""}`}
+						onClick={restartTimer}
+					>
+						{completed ? "Restart Timer" : "Reset"}
+					</button>
+				</div>
 			</div>
 		</div>
 	);
