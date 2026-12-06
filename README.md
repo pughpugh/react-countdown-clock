@@ -27,7 +27,7 @@ A lightweight, customizable HTML5 canvas countdown clock component for React.
 - **Flexible time formatting** — Supports `hh:mm:ss` and raw `seconds` modes, with optional tenths-of-a-second precision in the final 10 seconds
 - **Customizable styling** — Configure size, ring weight, arc/text/track colors, opacity, font family, and font size
 - **Interactive** — Built-in pause/resume state with custom paused text, click and keyboard (`Enter`) handlers, and completion callbacks
-- **Modern packaging** — Ships ESM and CommonJS builds, SSR-safe, and supports React 18 & 19
+- **Modern packaging** — Ships ESM, CommonJS, and TypeScript declarations, SSR-safe, and supports React 18 & 19
 
 ## Installation
 

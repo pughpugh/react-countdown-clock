@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import * as esbuild from "esbuild";
 
 const sharedOptions = {
@@ -23,6 +24,9 @@ async function build() {
 		outfile: "build/index.esm.js",
 		format: "esm",
 	});
+
+	// Copy TypeScript declarations
+	fs.copyFileSync("src/index.d.ts", "build/index.d.ts");
 
 	// Build demo page
 	await esbuild.build({

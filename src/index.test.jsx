@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ReactCountdownClock from "./index.jsx";
@@ -673,5 +675,24 @@ describe("ReactCountdownClock", () => {
 		} finally {
 			HTMLCanvasElement.prototype.getContext = originalGetContext;
 		}
+	});
+
+	it("keeps TypeScript declaration props in sync with propTypes", () => {
+		const dts = fs.readFileSync(
+			path.resolve(process.cwd(), "src/index.d.ts"),
+			"utf8",
+		);
+		const interfaceMatch = dts.match(
+			/interface ReactCountdownClockProps\s*\{([\s\S]*?)\}/,
+		);
+		expect(interfaceMatch).toBeTruthy();
+
+		const dtsProps = Array.from(
+			interfaceMatch[1].matchAll(/^\s*(\w+)\??:/gm),
+			(m) => m[1],
+		).sort();
+		const propTypeKeys = Object.keys(ReactCountdownClock.propTypes).sort();
+
+		expect(dtsProps).toEqual(propTypeKeys);
 	});
 });
