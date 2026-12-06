@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.1 - Dec 6, 2026
+  * Add TypeScript declaration file (`build/index.d.ts`) and `exports` map #80
+
 ## 3.2.0 - Dec 6, 2026
   * Add `duration` prop for partial / mid-countdown starts #40 #50
   * Add `onTick` and `onPause` callbacks and stabilize callback refs #28 #33
