@@ -125,6 +125,25 @@ Use `duration` to define the full ring length separately from the starting `seco
 <ReactCountdownClock seconds={30} duration={60} color="#3b82f6" />
 ```
 
+### Custom time formatting
+
+Use `"mm:ss"` or `"hh:mm:ss"` for zero-padded, fixed-width formatting throughout the countdown, or pass a custom `formatTime` function:
+
+```jsx
+{/* Always renders 03:00 -> 00:59 -> 00:01 */}
+<ReactCountdownClock
+  seconds={180}
+  timeFormat="mm:ss"
+  showMilliseconds={false}
+/>
+
+{/* Custom formatter */}
+<ReactCountdownClock
+  seconds={45}
+  formatTime={(secs) => `${Math.ceil(secs)}s`}
+/>
+```
+
 ### Custom colors and ring styling
 
 ```jsx
@@ -153,6 +172,7 @@ Use `duration` to define the full ring length separately from the starting `seco
 | `font` | `string` | `"Arial"` | CSS font family used for the countdown text. |
 | `fontColor` | `string` | `color` | Color of the countdown text. |
 | `fontSize` | `string` | `"auto"` | CSS font size (e.g. `"32px"`). When `"auto"`, scales dynamically with `size` and text length. |
+| `formatTime` | `(secondsRemaining: number) => string` | — | Custom formatter for the displayed text. Takes precedence over `timeFormat` when provided. |
 | `onClick` | `() => void` | — | Callback fired when the clock is clicked or activated via the `Enter` key. |
 | `onComplete` | `() => void` | — | Callback fired when the countdown reaches `0`. |
 | `onPause` | `(secondsRemaining: number) => void` | — | Callback fired with the exact remaining seconds when `paused` transitions from `false` to `true`. |
@@ -162,7 +182,7 @@ Use `duration` to define the full ring length separately from the starting `seco
 | `seconds` | `number` | `60` | Countdown duration in seconds. Updating this value resets the timer. |
 | `showMilliseconds` | `boolean` | `true` | Shows tenths of a second (`0.1s`) during the final 10 seconds. |
 | `size` | `number` | `300` | Width and height of the canvas element in pixels. |
-| `timeFormat` | `"hms" \| "seconds"` | `"hms"` | Display format: `"hms"` (`hh:mm:ss` / `mm:ss` / `s`) or `"seconds"` (total remaining seconds). |
+| `timeFormat` | `"hms" \| "mm:ss" \| "hh:mm:ss" \| "seconds"` | `"hms"` | Display format: `"hms"` (drops zero hours/minutes), `"mm:ss"` or `"hh:mm:ss"` (always zero-padded), or `"seconds"` (total remaining seconds). |
 | `weight` | `number` | *auto* | Thickness of the countdown ring in pixels. Defaults to `radius - radius / 1.8` (~22% of `size`). |
 
 ## Development

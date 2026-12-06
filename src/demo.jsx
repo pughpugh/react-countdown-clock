@@ -160,7 +160,9 @@ const Demo = () => {
 						value={timeFormat}
 						onChange={(e) => setTimeFormat(e.target.value)}
 					>
-						<option value="hms">Hours:Minutes:Seconds</option>
+						<option value="hms">Dynamic (hms)</option>
+						<option value="mm:ss">Fixed (mm:ss)</option>
+						<option value="hh:mm:ss">Fixed (hh:mm:ss)</option>
 						<option value="seconds">Seconds</option>
 					</select>
 				</Field>

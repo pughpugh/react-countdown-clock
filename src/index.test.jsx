@@ -385,4 +385,139 @@ describe("ReactCountdownClock", () => {
 
 		expect(onCompleteMock).toHaveBeenCalledTimes(1);
 	});
+
+	it("maintains MM:SS format under 60 seconds when timeFormat is mm:ss", () => {
+		const texts = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			fillText: vi.fn((text) => texts.push(text)),
+		});
+
+		try {
+			const { rerender } = render(
+				<ReactCountdownClock
+					seconds={180}
+					timeFormat="mm:ss"
+					showMilliseconds={false}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("03:00");
+
+			rerender(
+				<ReactCountdownClock
+					seconds={30}
+					timeFormat="mm:ss"
+					showMilliseconds={false}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("00:30");
+
+			rerender(
+				<ReactCountdownClock
+					seconds={5}
+					timeFormat="mm:ss"
+					showMilliseconds={false}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("00:05");
+
+			rerender(
+				<ReactCountdownClock
+					seconds={5.4}
+					timeFormat="mm:ss"
+					showMilliseconds={true}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("00:05.4");
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
+
+	it("maintains HH:MM:SS format when timeFormat is hh:mm:ss", () => {
+		const texts = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			fillText: vi.fn((text) => texts.push(text)),
+		});
+
+		try {
+			const { rerender } = render(
+				<ReactCountdownClock
+					seconds={3665}
+					timeFormat="hh:mm:ss"
+					showMilliseconds={false}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("01:01:05");
+
+			rerender(
+				<ReactCountdownClock
+					seconds={30}
+					timeFormat="hh:mm:ss"
+					showMilliseconds={false}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("00:00:30");
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
+
+	it("uses custom formatTime callback when provided", () => {
+		const texts = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn(),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fill: vi.fn(),
+			fillText: vi.fn((text) => texts.push(text)),
+		});
+
+		try {
+			render(
+				<ReactCountdownClock
+					seconds={45}
+					formatTime={(secs) => `${Math.ceil(secs)}s left`}
+					paused={true}
+				/>,
+			);
+			expect(texts).toContain("45s left");
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
 });

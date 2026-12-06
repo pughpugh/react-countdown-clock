@@ -13,6 +13,7 @@ const ReactCountdownClock = ({
 	font = "Arial",
 	alpha = 1,
 	timeFormat = "hms",
+	formatTime,
 	onComplete,
 	onClick,
 	onTick,
@@ -32,6 +33,8 @@ const ReactCountdownClock = ({
 	const onCompleteRef = useRef(onComplete);
 	const onTickRef = useRef(onTick);
 	const onPauseRef = useRef(onPause);
+	const formatTimeRef = useRef(formatTime);
+	const hasFormatTime = typeof formatTime === "function";
 	const prevPausedRef = useRef(paused);
 	const prevSecondsRef = useRef(seconds);
 	const prevColorRef = useRef(color);
@@ -47,7 +50,33 @@ const ReactCountdownClock = ({
 
 	const formattedTime = useCallback(
 		(secs) => {
+			if (hasFormatTime && formatTimeRef.current) {
+				return String(formatTimeRef.current(secs));
+			}
+
 			const decimals = secs < 10 && showMilliseconds ? 1 : 0;
+
+			if (timeFormat === "mm:ss") {
+				const minutes = Math.floor(secs / 60);
+				const s = decimals
+					? (Math.floor(secs * 10) / 10).toFixed(decimals)
+					: Math.floor(secs % 60);
+				const minutesStr = String(minutes).padStart(2, "0");
+				const secondsStr = Number(s) < 10 ? `0${s}` : `${s}`;
+				return `${minutesStr}:${secondsStr}`;
+			}
+
+			if (timeFormat === "hh:mm:ss") {
+				const hours = Math.floor(secs / 3600);
+				const minutes = Math.floor(secs / 60) % 60;
+				const s = decimals
+					? (Math.floor(secs * 10) / 10).toFixed(decimals)
+					: Math.floor(secs % 60);
+				const hoursStr = String(hours).padStart(2, "0");
+				const minutesStr = String(minutes).padStart(2, "0");
+				const secondsStr = Number(s) < 10 ? `0${s}` : `${s}`;
+				return `${hoursStr}:${minutesStr}:${secondsStr}`;
+			}
 
 			if (timeFormat === "hms") {
 				const hours = parseInt(secs / 3600, 10) % 24;
@@ -78,23 +107,21 @@ const ReactCountdownClock = ({
 				return (Math.floor(secs * 10) / 10).toFixed(decimals);
 			}
 		},
-		[timeFormat, showMilliseconds],
+		[timeFormat, showMilliseconds, hasFormatTime],
 	);
 
 	const getFontSize = useCallback(
 		(timeString) => {
 			if (fontSize === "auto") {
 				let scaleSize;
-				switch (timeString.length) {
-					case 8:
-						scaleSize = 4;
-						break; // hh:mm:ss
-					case 5:
-						scaleSize = 3;
-						break; // mm:ss
-					default:
-						scaleSize = 2;
-						break; // ss or ss.s
+				if (timeString.length >= 9) {
+					scaleSize = 5;
+				} else if (timeString.length >= 7) {
+					scaleSize = 4; // hh:mm:ss or mm:ss.s
+				} else if (timeString.length >= 5) {
+					scaleSize = 3; // mm:ss
+				} else {
+					scaleSize = 2; // ss or ss.s
 				}
 				const sizePx = radius / scaleSize;
 				return `${sizePx}px`;
@@ -216,7 +243,8 @@ const ReactCountdownClock = ({
 		onCompleteRef.current = onComplete;
 		onTickRef.current = onTick;
 		onPauseRef.current = onPause;
-	}, [onComplete, onTick, onPause]);
+		formatTimeRef.current = formatTime;
+	}, [onComplete, onTick, onPause, formatTime]);
 
 	const tick = useCallback(
 		(timestamp) => {
@@ -363,6 +391,7 @@ ReactCountdownClock.propTypes = {
 	font: PropTypes.string,
 	alpha: PropTypes.number,
 	timeFormat: PropTypes.string,
+	formatTime: PropTypes.func,
 	onComplete: PropTypes.func,
 	onClick: PropTypes.func,
 	onTick: PropTypes.func,
