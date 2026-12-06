@@ -214,4 +214,97 @@ describe("ReactCountdownClock", () => {
 			HTMLCanvasElement.prototype.getContext = originalGetContext;
 		}
 	});
+
+	it("scales the countdown arc relative to duration when provided", () => {
+		const arcs = [];
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn((...args) => arcs.push(args)),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fillText: vi.fn(),
+			fill: vi.fn(),
+		});
+
+		try {
+			render(
+				<ReactCountdownClock
+					seconds={30}
+					duration={60}
+					size={200}
+					paused={true}
+				/>,
+			);
+
+			// Foreground outer arc starts at 1.5*PI and ends at (2/60 * 30 + 1.5)*PI = 2.5*PI (half circle)
+			expect(arcs).toContainEqual([
+				100,
+				100,
+				100,
+				Math.PI * 1.5,
+				Math.PI * 2.5,
+				false,
+			]);
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
+
+	it("clamps the arc to a full circle if seconds exceeds duration and completes after seconds", () => {
+		const arcs = [];
+		const onCompleteMock = vi.fn();
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = () => ({
+			fillStyle: "",
+			globalAlpha: 1,
+			clearRect: vi.fn(),
+			save: vi.fn(),
+			scale: vi.fn(),
+			beginPath: vi.fn(),
+			arc: vi.fn((...args) => arcs.push(args)),
+			closePath: vi.fn(),
+			restore: vi.fn(),
+			fillText: vi.fn(),
+			fill: vi.fn(),
+		});
+
+		try {
+			render(
+				<ReactCountdownClock
+					seconds={2}
+					duration={1}
+					size={200}
+					onComplete={onCompleteMock}
+				/>,
+			);
+
+			// Clamped to full circle: (2/1 * 1 + 1.5)*PI = 3.5*PI
+			expect(arcs).toContainEqual([
+				100,
+				100,
+				100,
+				Math.PI * 1.5,
+				Math.PI * 3.5,
+				false,
+			]);
+
+			act(() => {
+				vi.advanceTimersByTime(1200);
+			});
+			expect(onCompleteMock).not.toHaveBeenCalled();
+
+			act(() => {
+				vi.advanceTimersByTime(1300);
+			});
+			expect(onCompleteMock).toHaveBeenCalledTimes(1);
+		} finally {
+			HTMLCanvasElement.prototype.getContext = originalGetContext;
+		}
+	});
 });

@@ -110,6 +110,15 @@ export function ResettableTimer() {
 }
 ```
 
+### Starting mid-way through a countdown
+
+Use `duration` to define the full ring length separately from the starting `seconds` (for example, restoring an in-progress timer):
+
+```jsx
+{/* Starts at 30s with the ring half-full */}
+<ReactCountdownClock seconds={30} duration={60} color="#3b82f6" />
+```
+
 ### Custom colors and ring styling
 
 ```jsx
@@ -134,6 +143,7 @@ export function ResettableTimer() {
 | `alpha` | `number` | `1` | Opacity of the canvas (`0` to `1`). |
 | `backgroundColor` | `string` | `color` | Color of the background ring track. Defaults to `color` at `alpha / 3` opacity; renders at full `alpha` when set explicitly. |
 | `color` | `string` | `"#000"` | Primary color of the countdown arc (also used as the fallback for `fontColor` and `backgroundColor`). |
+| `duration` | `number` | `seconds` | Total duration in seconds represented by a full ring. Useful for starting mid-way through a countdown (e.g. `seconds={30} duration={60}`). |
 | `font` | `string` | `"Arial"` | CSS font family used for the countdown text. |
 | `fontColor` | `string` | `color` | Color of the countdown text. |
 | `fontSize` | `string` | `"auto"` | CSS font size (e.g. `"32px"`). When `"auto"`, scales dynamically with `size` and text length. |

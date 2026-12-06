@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 const ReactCountdownClock = ({
 	seconds = 60,
+	duration,
 	size = 300,
 	weight,
 	color = "#000",
@@ -34,7 +35,8 @@ const ReactCountdownClock = ({
 	const scale =
 		typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
 	const radius = size / 2;
-	const fraction = 2 / seconds;
+	const totalDuration = duration ?? seconds;
+	const fraction = totalDuration > 0 ? 2 / totalDuration : 0;
 	const innerRadius = weight ? radius - weight : radius / 1.8;
 
 	const formattedTime = useCallback(
@@ -140,7 +142,8 @@ const ReactCountdownClock = ({
 
 	const drawTimer = useCallback(
 		(secs) => {
-			const percent = fraction * secs + 1.5;
+			const clampedSecs = Math.min(secs, totalDuration);
+			const percent = fraction * clampedSecs + 1.5;
 			const fTime = formattedTime(secs);
 			const text = paused && pausedText != null ? pausedText : fTime;
 
@@ -173,6 +176,7 @@ const ReactCountdownClock = ({
 		},
 		[
 			fraction,
+			totalDuration,
 			formattedTime,
 			paused,
 			pausedText,
@@ -326,6 +330,7 @@ const ReactCountdownClock = ({
 
 ReactCountdownClock.propTypes = {
 	seconds: PropTypes.number,
+	duration: PropTypes.number,
 	size: PropTypes.number,
 	weight: PropTypes.number,
 	color: PropTypes.string,

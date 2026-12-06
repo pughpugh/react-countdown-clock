@@ -18,6 +18,7 @@ const Field = ({ label, htmlFor, onReset, children }) => (
 
 const Demo = () => {
 	const [seconds, setSeconds] = useState(90);
+	const [duration, setDuration] = useState(0); // 0 = same as seconds
 	const [size, setSize] = useState(350);
 	const [weight, setWeight] = useState(50); // 0 = auto
 	const [color, setColor] = useState("#3b82f6");
@@ -37,12 +38,21 @@ const Demo = () => {
 			<div className="controls">
 				<h2>Configuration</h2>
 
-				<Field label="Duration (Seconds)" htmlFor="seconds">
+				<Field label="Seconds" htmlFor="seconds">
 					<input
 						id="seconds"
 						type="number"
 						value={seconds}
 						onChange={(e) => setSeconds(Number(e.target.value))}
+					/>
+				</Field>
+
+				<Field label="Total Duration (Seconds) [0 = auto]" htmlFor="duration">
+					<input
+						id="duration"
+						type="number"
+						value={duration}
+						onChange={(e) => setDuration(Number(e.target.value))}
 					/>
 				</Field>
 
@@ -187,6 +197,7 @@ const Demo = () => {
 				<ReactCountdownClock
 					key={resetKey}
 					seconds={seconds}
+					duration={duration > 0 ? duration : undefined}
 					size={size}
 					weight={weight > 0 ? weight : undefined}
 					color={color}
